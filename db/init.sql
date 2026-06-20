@@ -23,6 +23,47 @@ CREATE TABLE cart_items (
   UNIQUE(cart_id, product_id)
 );
 
+CREATE TABLE orders (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  status VARCHAR(50) NOT NULL DEFAULT 'pending',
+  total DECIMAL(10,2) NOT NULL,
+  shipping_address TEXT NOT NULL,
+  city VARCHAR(100) NOT NULL,
+  phone VARCHAR(50) NOT NULL,
+  notes TEXT,
+  payment_method VARCHAR(50) NOT NULL DEFAULT 'cash_on_delivery',
+  created_at TIMESTAMP DEFAULT NOW(),
+  updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE order_items (
+  id SERIAL PRIMARY KEY,
+  order_id INTEGER NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  product_id INTEGER NOT NULL REFERENCES products(id),
+  product_name VARCHAR(255) NOT NULL,
+  product_price DECIMAL(10,2) NOT NULL,
+  product_image VARCHAR(500),
+  quantity INTEGER NOT NULL CHECK (quantity > 0),
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE newsletters (
+  id SERIAL PRIMARY KEY,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE TABLE reviews (
+  id SERIAL PRIMARY KEY,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  rating INTEGER NOT NULL CHECK (rating >= 1 AND rating <= 5),
+  comment TEXT,
+  created_at TIMESTAMP DEFAULT NOW(),
+  UNIQUE(product_id, user_id)
+);
+
 INSERT INTO products (name, price, description, image, category) VALUES
 ('Oversized Red Wool Coat', 890.00, 'Dramatic oversized silhouette in premium Italian wool. Structured shoulders, deep lapels, and a statement-making presence. The definitive outerwear piece of the season.', '/one.jpeg', 'Outerwear'),
 ('Shield Sunglasses', 290.00, 'Geometric red-tinted shield lens with matte acetate frame. Oversized wraparound silhouette inspired by the runway. UV400 protection.', '/two.jpeg', 'Accessories'),
